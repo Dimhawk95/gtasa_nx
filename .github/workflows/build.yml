@@ -37,7 +37,7 @@ jobs:
       - name: Stage unified Mesa SDK
         env:
           MESA_SDK_URL: ${{ inputs.mesa_sdk_url }}
-          MESA_SDK_SHA256: 29AB2E0DED0CF7C74014D9C0FDBF1A27B6682FFD0E9ECCC1A1688F8F17F09411
+          MESA_SDK_SHA256: 4D33714708DA929D3142FA105F3CBE5E077C3556AF37B9D1EDF0E2B4AD19F03C
         run: |
           curl --fail --location --retry 3 "$MESA_SDK_URL" --output /tmp/mesa-sdk.zip
           echo "$MESA_SDK_SHA256 */tmp/mesa-sdk.zip" | sha256sum --check --strict
