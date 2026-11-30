@@ -46,6 +46,27 @@ jobs:
           test -f mesa-install/opt/devkitpro/portlibs/switch/lib/libEGL.a
           test -f mesa-install/opt/devkitpro/portlibs/switch/lib/libGLESv2.a
 
+      - name: Add libelf stub (missing from the Mesa 26.3.1 SDK)
+        run: |
+          cat > /tmp/elfstub.c <<'EOF'
+          #include <stddef.h>
+          int elf_errno(void) { return 0; }
+          const char *elf_errmsg(int e) { (void)e; return "libelf stub"; }
+          unsigned elf_version(unsigned v) { (void)v; return 0; }
+          void *elf_memory(char *p, size_t n) { (void)p; (void)n; return NULL; }
+          int elf_kind(void *e) { (void)e; return 0; }
+          int elf_end(void *e) { (void)e; return 0; }
+          void *elf_getscn(void *e, size_t i) { (void)e; (void)i; return NULL; }
+          void *elf_nextscn(void *e, void *s) { (void)e; (void)s; return NULL; }
+          void *elf_getdata(void *s, void *d) { (void)s; (void)d; return NULL; }
+          char *elf_strptr(void *e, size_t i, size_t o) { (void)e; (void)i; (void)o; return NULL; }
+          int elf_getshdrstrndx(void *e, size_t *n) { (void)e; (void)n; return -1; }
+          void *elf64_getehdr(void *e) { (void)e; return NULL; }
+          void *elf64_getshdr(void *s) { (void)s; return NULL; }
+          EOF
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -O2 -c /tmp/elfstub.c -o /tmp/elfstub.o
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs mesa-install/opt/devkitpro/portlibs/switch/lib/libelf.a /tmp/elfstub.o
+
       - name: Build
         run: make
         env:
